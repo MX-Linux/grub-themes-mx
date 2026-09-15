@@ -1,0 +1,48 @@
+# PKGBUILD for building on the Open Build Service.
+#
+# This package is not in AUR and has no committed source tarball, so the OBS
+# tar_scm service packs the checkout into one. That tarball has a constant name
+# rather than a versioned one, so pkgver here is free to track debian/changelog
+# and a release does not require editing the OBS service as well.
+#
+# Until now the themes only reached MX-Arch as a prebuilt file dropped on the
+# ISO, which meant an installed system could never receive an update. Building
+# here puts them under pacman so they can be upgraded like any other package.
+
+# Maintainer: dolphinoracle <dolphinoracle@gmail.com>
+pkgname=grub-themes-mx
+pkgver=25.08.07mx25
+pkgrel=1
+pkgdesc="Misc GRUB themes for MX Linux"
+arch=('any')
+url="http://antix.mepis.org"
+license=('GPL3')
+# debian/control only carries ${misc:Depends}, so there is nothing to translate.
+# grub itself is not required to install the data, only to use it.
+depends=()
+optdepends=('grub: bootloader that consumes these themes')
+source=("${pkgname}-source.tar")
+sha256sums=('SKIP')
+
+# tar_scm unpacks to <repository>-<versionformat>; both are fixed here.
+_srcdir="${pkgname}-source"
+md5sums=()
+PKGEXT='.pkg.tar.zst'
+
+package() {
+    cd "${srcdir}/${_srcdir}"
+
+    # debian/install: themes/*  ->  boot/grub/themes
+    #
+    # This is where MX's own /etc/default/grub expects them
+    # (GRUB_THEME="/boot/grub/themes/mx_linux/theme.txt"), including on the
+    # MX-Arch ISO, so the Debian destination is kept verbatim. Note that stock
+    # Arch ships its themes under /usr/share/grub/themes instead.
+    install -dm755 "${pkgdir}/boot/grub/themes"
+    cp -r themes/. "${pkgdir}/boot/grub/themes/"
+
+    # The checkout stores everything mode 644; normalise anyway so the package
+    # does not inherit whatever umask the build VM happened to use.
+    find "${pkgdir}/boot/grub/themes" -type d -exec chmod 755 {} +
+    find "${pkgdir}/boot/grub/themes" -type f -exec chmod 644 {} +
+}
