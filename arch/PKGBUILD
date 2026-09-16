@@ -2,7 +2,7 @@
 #
 # This package is not in AUR and has no committed source tarball, so the OBS
 # tar_scm service packs the checkout into one. That tarball has a constant name
-# rather than a versioned one, so pkgver here is free to track debian/changelog
+# rather than a versioned one, so pkgver here is free to follow debian/changelog
 # and a release does not require editing the OBS service as well.
 #
 # Until now the themes only reached MX-Arch as a prebuilt file dropped on the
@@ -11,7 +11,23 @@
 
 # Maintainer: dolphinoracle <dolphinoracle@gmail.com>
 pkgname=grub-themes-mx
-pkgver=25.08.07mx25
+
+# debian/changelog's version with the "mxNN" suffix dropped -- 25.08.07mx25
+# becomes 25.08.07. Keeping the suffix is what stalled upgrades: pacman's
+# vercmp ranks a trailing alpha segment BELOW the bare version, so
+# 25.08.07mx25 < 25.08.07 and an installed 25.08.07 outranked the repo.
+#
+# Dropping the suffix rather than folding it in means two MX releases that share
+# a base (25.08.07mx25 and a later 25.08.07mx26) collapse to the same pkgver --
+# bump pkgrel to separate them.
+#
+# For the next release:
+#   sed -n '1s/.*(\(.*\)).*/\1/p' debian/changelog | sed 's/mx[0-9]*$//'
+pkgver=25.08.07
+# Left at 1 deliberately. This build then compares EQUAL to the 25.08.07-1
+# already installed from the ISO, which is the goal: it silences "installed
+# package is newer than repo" without forcing a pointless reinstall. Bump it
+# only when the themes actually change without debian/changelog's base moving.
 pkgrel=1
 pkgdesc="Misc GRUB themes for MX Linux"
 arch=('any')
